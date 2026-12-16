@@ -24,6 +24,7 @@ import android.os.StatFs
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.View
+import android.view.WindowInsets
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -85,6 +86,19 @@ class MainActivity : Activity() {
         }
         scroll.addView(root)
         setContentView(scroll)
+
+        // Android 15+ draws apps edge to edge: keep content clear of the status and navigation bars.
+        scroll.setOnApplyWindowInsetsListener { _, insets ->
+            val (top, bottom) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val i = insets.getInsets(WindowInsets.Type.systemBars())
+                i.top to i.bottom
+            } else {
+                @Suppress("DEPRECATION")
+                insets.systemWindowInsetTop to insets.systemWindowInsetBottom
+            }
+            root.setPadding(px(16), px(24) + top, px(16), px(40) + bottom)
+            insets
+        }
 
         root.addView(text("Phone Doctor", 30f, WHITE, bold = true))
         root.addView(text("Live health check. Updates every 3 seconds.", 14f, GREY))
